@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+  
+<head>
+  <!-- In your base.html <head>, so JS can read the logged-in user's town -->
+<meta name="user-town" content="{{ request.user.town|default:'' }}">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MbogaXpress Kenya</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800;900&family=Clash+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  
+</head>
+<body>
+
+<!-- ═══ TOP NAV ═══ -->
+<nav id="mainNav">
+  <div class="logo" onclick="showPage('home')">Mboga<span>Xpress</span></div>
+  <ul class="nav-links">
+    <li><a onclick="showPage('home')" id="nl-home" class="active">Home</a></li>
+    <li><a onclick="showPage('shop')" id="nl-shop">Shop</a></li>
+    <li><a onclick="showPage('farmers')" id="nl-farmers">Farmers</a></li>
+    <li><a onclick="showPage('ourfarm')" id="nl-ourfarm">Our Farm</a></li>
+    <li><a onclick="showPage('transport')" id="nl-transport">Delivery</a></li>
+  </ul>
+  <div class="nav-search">
+    <input type="text" id="navSearch" placeholder="Search produce or farmers…" onkeydown="if(event.key==='Enter')doSearch()">
+    <button onclick="doSearch()">🔍</button>
+  </div>
+  <div class="nav-icons">
+    <div class="nav-icon" onclick="showPage('home')" title="Home">🏠</div>
+    <div class="nav-icon cart-icon" onclick="openCart()" title="Cart">
+      🛒<span class="cart-badge" id="cartBadge">0</span>
+    </div>
+    <div class="nav-icon" onclick="openModal('login')" title="Profile">👤</div>
+  </div>
+</nav>
+
+<!-- ═══ BOTTOM NAV (mobile) ═══ -->
+<div class="bottom-nav">
+  <div class="bn-item" onclick="showPage('home')">🏠<span>Home</span></div>
+  <div class="bn-item" onclick="showPage('shop')">🛒<span>Shop</span></div>
+  <div class="bn-item" onclick="showPage('transport')">🚚<span>Delivery</span></div>
+  <div class="bn-item" onclick="showPage('ourfarm')">🌿<span>Our Farm</span></div>
+  <div class="bn-item" onclick="openModal('login')">👤<span>Profile</span></div>
+</div>
+
+<!-- ══════════════════════════════════
+     HOME PAGE
+══════════════════════════════════ -->
+<div class="page active" id="page-home">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-text">
+      <span class="hero-tag">🌱 Farm to Table · Kenya</span>
+      <h1>Farm Fresh,<br><em>City</em><br>Xpress.</h1>
+      <p>Fresh mboga straight from the shamba — delivered Xpress to your door anywhere in Kenya.</p>
+      <div class="hero-btns">
+        <button class="btn-h" onclick="showPage('shop')">Shop Now</button>
+        <button class="btn-ho" onclick="showPage('ourfarm')">Our Farm</button>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="hero-visual">🥦
+        <div class="hero-badge"><div class="hb-num">2,400+</div><div class="hb-lbl">Daily Orders</div></div>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-c"><div class="sn">850+</div><div class="sl">Farmers</div></div>
+        <div class="stat-c"><div class="sn">47</div><div class="sl">Counties</div></div>
+        <div class="stat-c"><div class="sn">320</div><div class="sl">🏍️ Riders</div></div>
+        <div class="stat-c"><div class="sn">48</div><div class="sl">🚛 Trucks</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUICK ACCESS ICONS -->
+  <section class="quick-access">
+    <div class="qa-title">What are you looking for?</div>
+    <div class="qa-grid">
+      <div class="qa-card" onclick="showPage('shop')">
+        <div class="qa-icon" style="background:linear-gradient(135deg,#c8e6c9,#4caf50);">🥬</div>
+        <div class="qa-label">Shop Produce</div>
+        <div class="qa-sub">Fresh veggies & crops</div>
+      </div>
+      <div class="qa-card" onclick="showPage('ourfarm')">
+        <div class="qa-icon" style="background:linear-gradient(135deg,#1a4a2e,#4caf72);">🌿</div>
+        <div class="qa-label">Our Farm</div>
+        <div class="qa-sub">MbogaXpress vegetables</div>
+      </div>
+      <div class="qa-card" onclick="showPage('farmers')">
+        <div class="qa-icon" style="background:linear-gradient(135deg,#dcedc8,#8bc34a);">👨‍🌾</div>
+        <div class="qa-label">Farmers</div>
+        <div class="qa-sub">Browse farm profiles</div>
+      </div>
+      <div class="qa-card" onclick="showPage('transport');switchTransport('boda')">
+        <div class="qa-icon" style="background:linear-gradient(135deg,#ffe082,#f9a825);">🏍️</div>
+        <div class="qa-label">Boda-Boda</div>
+        <div class="qa-sub">Small order delivery</div>
+      </div>
+      <div class="qa-card" onclick="showPage('transport');switchTransport('truck')">
+        <div class="qa-icon" style="background:linear-gradient(135deg,#bbdefb,#1565c0);">🚛</div>
+        <div class="qa-label">Truck Drivers</div>
+        <div class="qa-sub">Bulk produce transport</div>
+      </div>
+      <div class="qa-card" onclick="showPage('pickup')">
+        <div class="qa-icon" style="background:linear-gradient(135deg,#f8bbd9,#c2185b);">📍</div>
+        <div class="qa-label">Pickup Points</div>
+        <div class="qa-sub">Collect at our bases</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEARCH BAR -->
+  <div class="search-bar">
+    <h3>🔍 Search</h3>
+    <div class="search-big">
+      <input type="text" id="homeSearch" placeholder="Search for tomatoes, spinach, a farmer name…" onkeydown="if(event.key==='Enter')doSearch()">
+      <button onclick="doSearch()">Search</button>
+    </div>
+    <div class="search-toggle">
+      <div class="stab active" id="stab-produce" onclick="setSearchTab('produce')">🥬 Produce</div>
+      <div class="stab" id="stab-farmers" onclick="setSearchTab('farmers')">👨‍🌾 Farmers</div>
+    </div>
+    <button class="filter-btn active" onclick="filterCat(this,'all')">All</button>
+    <button class="filter-btn" onclick="showpage('vegetables')">Vegetables</button>
+    <button class="filter-btn" onclick="filterCat(this,'grains')">Grains</button>
+    <button class="filter-btn" onclick="filterCat(this,'fruits')">Fruits</button>
+  </div>
+
+  <!-- DELIVERY BAR -->
+  <div class="delivery-bar">
+  <h3>📍 Delivery</h3>
+
+  <!-- Town selector — replaces the old countySelect -->
+  <select id="townSelect" onchange="setLoc()">
+    <option value="">📍 Select your town</option>
+    <optgroup label="Zone 1 — Nearest">
+      <option value="limuru">Limuru</option>
+      <option value="wangige">Wangige</option>
+    </optgroup>
+    <optgroup label="Zone 2 — Mid">
+      <option value="kiambu">Kiambu</option>
+      <option value="kangemi">Kangemi</option>
+      <option value="kikuyu">Kikuyu</option>
+      <option value="ruaka">Ruaka</option>
+    </optgroup>
+    <optgroup label="Zone 3 — Farthest">
+      <option value="nairobi_cbd">Nairobi CBD</option>
+      <option value="parklands">Parklands</option>
+      <option value="westlands">Westlands</option>
+      <option value="thendegwa">Thendegwa</option>
+    </optgroup>
+  </select>
+
+  <!-- Pickup selector — hidden until a town is chosen -->
+  <select id="pickupSelect" onchange="setLoc()" style="display:none;">
+    <option value="">🏍️ Home Delivery</option>
+  </select>
+
+  <!-- Keep delivery time and pickup button -->
+  <select id="deliveryTime">
+    <option>Delivery Time</option>
+    <option>Express (2-4hrs)</option>
+    <option>Same Day</option>
+    <option>Next Day</option>
+    <option>Schedule</option>
+  </select>
+
+  <button class="pickup-btn" onclick="showPage('pickup')">📍 Pickup Points</button>
+</div>
+
+  <!-- OWN PRODUCE -->
+  <section class="sec">
+    <div class="mine-banner" onclick="showPage('ourfarm')" style="cursor:pointer;">
+      <div>
+        <div class="mine-badge">🏡 FARMCONNECT FARM — CLICK TO VISIT</div>
+        <h2 style="margin-top:8px;">Our Own Vegetables</h2>
+        <p>Grown right here — pesticide-free, harvested daily. Click to see our full farm.</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:16px;">
+        <div style="font-size:3.5rem;opacity:0.6;">🌿</div>
+        <button class="btn-h" onclick="event.stopPropagation();showPage('ourfarm')" style="white-space:nowrap;">Visit Farm →</button>
+      </div>
+    </div>
+    <div class="products-grid">
+      <div class="p-card" data-cat="vegetables"><div class="p-img" style="background:#ffffff;"><span class="p-own">Our Farm</span><img src="images/garlic.jpg" alt="Sukuma Wiki" loading="lazy" ></div><div class="p-info"><span class="badge">Organic</span><h4>garlicv</h4><div class="p-farmer" onclick="showPage('ourfarm')">🏡 MbogaXpress Farm</div><div class="p-foot"><span class="p-price">KSh 45/bunch</span><button class="add-b" onclick="addToCart('garlicv',45)">Add +</button></div></div></div>
+      <div class="p-card" data-cat="vegetables"><div class="p-img" style="background:#ffffff;"><span class="p-own">Our Farm</span><img src="images/Avocado.jpg" alt="Avocado" loading="lazy" ></div><div class="p-info"><span class="badge">fresh</span><h4>Avocado</h4><div class="p-farmer" onclick="showPage('ourfarm')">🏡 MbogaXpress Farm</div><div class="p-foot"><span class="p-price">KSh 30/head</span><button class="add-b" onclick="addToCart('Avocado',30)">Add +</button></div></div></div>
+      <div class="p-card" data-cat="vegetables"><div class="p-img" style="background:#ffffff;"><span class="p-own">Our Farm</span><img src="images/carrots.jpg" alt="Sukuma Wiki" loading="lazy" ></div><div class="p-info"><span class="badge">Organic</span><h4>Carrots</h4><div class="p-farmer" onclick="showPage('ourfarm')">🏡 MbogaXpress Farm</div><div class="p-foot"><span class="p-price">KSh 45/kg</span><button class="add-b" onclick="addToCart('carrots',45)">Add +</button></div></div></div>
+      <div class="p-card" data-cat="vegetables"><div class="p-img" style="background:#ffffff;"><span class="p-own">Our Farm</span><img src="images/capsicum.jpg" alt="capsicum" loading="lazy" ></div><div class="p-info"><span class="badge">Organic</span><h4>capsicum</h4><div class="p-farmer" onclick="showPage('ourfarm')">🏡 MbogaXpress Farm</div><div class="p-foot"><span class="p-price">KSh 20/head</span><button class="add-b" onclick="addToCart('capsicum',30)">Add +</button></div></div></div>
+      <div class="p-card" data-cat="vegetables"><div class="p-img" style="background:#ffffff;"><span class="p-own">Our Farm</span><img src="images/frenchbeans.jpg" alt="Frenchbeans" loading="lazy" ></div><div class="p-info"><span class="badge">Organic</span><h4>frenchbeans</h4><div class="p-farmer" onclick="showPage('ourfarm')">🏡 MbogaXpress Farm</div><div class="p-foot"><span class="p-price">KSh 60/kg</span><button class="add-b" onclick="addToCart('frenchbeans',60)">Add +</button></div></div></div>
+      <div class="p-card" data-cat="vegetables"><div class="p-img" style="background:#ffffff;"><span class="p-own">Our Farm</span><img src="images/garlicchives.jpg" alt="Garlicchives" loading="lazy" ></div><div class="p-info"><span class="badge">Fresh</span><h4>Garlicchives</h4><div class="p-farmer" onclick="showPage('ourfarm')">🏡 MbogaXpress Farm</div><div class="p-foot"><span class="p-price">KSh 50/bunch</span><button class="add-b" onclick="addToCart('garlicchives',50)">Add +</button></div></div></div>
+      <div class="p-card" data-cat="vegetables"><div class="p-img" style="background:#ffffff;"><span class="p-own">Our Farm</span><img src="images/ginger.jpg" alt="Ginger" loading="lazy" ></div><div class="p-info"><span class="badge">Fresh</span><h4>Ginger</h4><div class="p-farmer" onclick="showPage('ourfarm')">🏡 MbogaXpress Farm</div><div class="p-foot"><span class="p-price">KSh 30/each</span><button class="add-b" onclick="addToCart('ginger',30)">Add +</button></div></div></div>
+      <div class="p-card" data-cat="vegetables"><div class="p-img" style="background:#ffffff;"><span class="p-own">Our Farm</span><img src="images/Lettuce.jpg" alt="Lettuce" loading="lazy" ></div><div class="p-info"><span class="badge">Organic</span><h4>Lettuce</h4><div class="p-farmer" onclick="showPage('ourfarm')">🏡 MbogaXpress Farm</div><div class="p-foot"><span class="p-price">KSh 45/head</span><button class="add-b" onclick="addToCart('Lettuce',45)">Add +</button></div></div></div>
+      <div class="p-card" data-cat="vegetables"><div class="p-img" style="background:#ffffff;"><span class="p-own">Our Farm</span><img src="images/mint.jpg" alt="mint"loading="lazy" ></div><div class="p-info"><span class="badge">Fresh</span><h4>Mint</h4><div class="p-farmer" onclick="showPage('ourfarm')">🏡 MbogaXpress Farm</div><div class="p-foot"><span class="p-price">KSh 30/branch</span><button class="add-b" onclick="addToCart('mint',30)">Add +</button></div></div></div>
+      <div class="p-card" data-cat="vegetables"><div class="p-img" style="background:#ffffff;"><span class="p-own">Our Farm</span><img src="images/onionleaves.jpg" alt="onion leaves" loading="lazy" ></div><div class="p-info"><span class="badge">Organic</span><h4>Onionleaves</h4><div class="p-farmer" onclick="showPage('ourfarm')">🏡 MbogaXpress Farm</div><div class="p-foot"><span class="p-price">KSh 45/bunch</span><button class="add-b" onclick="addToCart('onionleaves',45)">Add +</button></div></div></div>
+      <div class="p-card" data-cat="vegetables"><div class="p-img" style="background:#ffffff;"><span class="p-own">Our Farm</span><img src="images/redcabbage.jpg" alt="red cabbage" loading="lazy" ></div><div class="p-info"><span class="badge">Organic</span><h4>Redcabbage</h4><div class="p-farmer" onclick="showPage('ourfarm')">🏡 MbogaXpress Farm</div><div class="p-foot"><span class="p-price">KSh 50/head</span><button class="add-b" onclick="addToCart('redcabbage',50)">Add +</button></div></div></div>
+      <div class="p-card" data-cat="vegetables"><div class="p-img" style="background:#ffffff;"><span class="p-own">Our Farm</span><img src="images/redchilli.jpg" alt="red chilli" loading="lazy" ></div><div class="p-info"><span class="badge">fresh</span><h4>Redchilli</h4><div class="p-farmer" onclick="showPage('ourfarm')">🏡 MbogaXpress Farm</div><div class="p-foot"><span class="p-price">KSh 5/each</span><button class="add-b" onclick="addToCart('redchilli',5)">Add +</button></div></div></div>
+      <div class="p-card" data-cat="vegetables"><div class="p-img" style="background:#ffffff;"><span class="p-own">Our Farm</span><img src="images/Rosemary.jpg" alt="Sukuma Wiki" loading="lazy" ></div><div class="p-info"><span class="badge">fresh</span><h4>Rosemary</h4><div class="p-farmer" onclick="showPage('ourfarm')">🏡 MbogaXpress Farm</div><div class="p-foot"><span class="p-price">KSh 45/branch</span><button class="add-b" onclick="addToCart('Rosemary',45)">Add +</button></div></div></div>
+      <div class="p-card" data-cat="vegetables"><div class="p-img" style="background:#ffffff;"><span class="p-own">Our Farm</span><img src="images/tomatoes.jpg" alt="tomatoes" loading="lazy" ></div><div class="p-info"><span class="badge">Organic</span><h4>Tomatoes</h4><div class="p-farmer" onclick="showPage('ourfarm')">🏡 MbogaXpress Farm</div><div class="p-foot"><span class="p-price">KSh 100/kg</span><button class="add-b" onclick="addToCart('tomatoes',100)">Add +</button></div></div></div>
+      <div class="p-card" data-cat="vegetables"><div class="p-img" style="background:#ffffff;"><span class="p-own">Our Farm</span><img src="images/Broccoli.webp" alt="produce photo" loading="lazy"></div><div class="p-info"><span class="badge">Fresh</span><h4>Broccoli</h4><div class="p-farmer" onclick="showPage('ourfarm')">🏡 MbogaXpress Farm</div><div class="p-foot"><span class="p-price">KSh 120/head</span><button class="add-b" onclick="addToCart('Broccoli',120)">Add +</button></div></div></div>
+      <div class="p-card" data-cat="vegetables"><div class="p-img" style="background:#ffffff;"><span class="p-own">Our Farm</span><img src="images/Spinach.jpg" alt="produce photo" loading="lazy"></div><div class="p-info"><span class="badge">Organic</span><h4>Spinach</h4><div class="p-farmer" onclick="showPage('ourfarm')">🏡 MbogaXpress Farm</div><div class="p-foot"><span class="p-price">KSh 40/bunch</span><button class="add-b" onclick="addToCart('Spinach',40)">Add +</button></div></div></div>
+      <div class="p-card" data-cat="vegetables"><div class="p-img" style="background:#ffffff;"><span class="p-own">Our Farm</span><img src="images/Beetroots.webp" alt="produce photo" loading="lazy"></div><div class="p-info"><span class="badge">Fresh</span><h4>Beetroots</h4><div class="p-farmer" onclick="showPage('ourfarm')">🏡 MbogaXpress Farm</div><div class="p-foot"><span class="p-price">KSh 120/head</span><button class="add-b" onclick="addToCart('Beetroots',120)">Add +</button></div></div></div>
+      <div class="p-card" data-cat="vegetables"><div class="p-img" style="background:#ffffff;"><span class="p-own">Our Farm</span><img src="images/Cabbage.jpg" alt="produce photo" loading="lazy"></div><div class="p-info"><span class="badge">Fresh</span><h4>Cabbage</h4><div class="p-farmer" onclick="showPage('ourfarm')">🏡 MbogaXpress Farm</div><div class="p-foot"><span class="p-price">KSh 120/head</span><button class="add-b" onclick="addToCart('Cabbage',120)">Add +</button></div></div></div>
+      <div class="p-card" data-cat="vegetables"><div class="p-img" style="background:#ffffff;"><span class="p-own">Our Farm</span><img src="images/Cauliflower.jpg" alt="produce photo" loading="lazy"></div><div class="p-info"><span class="badge">Fresh</span><h4>Cauliflower</h4><div class="p-farmer" onclick="showPage('ourfarm')">🏡 MbogaXpress Farm</div><div class="p-foot"><span class="p-price">KSh 120/head</span><button class="add-b" onclick="addToCart('Cauliflower',120)">Add +</button></div></div></div>
+      <div class="p-card" data-cat="vegetables"><div class="p-img" style="background:#ffffff;"><span class="p-own">Our Farm</span><img src="images/Corriander.jpg" alt="produce photo" loading="lazy"></div><div class="p-info"><span class="badge">Fresh</span><h4>Corriander</h4><div class="p-farmer" onclick="showPage('ourfarm')">🏡 MbogaXpress Farm</div><div class="p-foot"><span class="p-price">KSh 120/head</span><button class="add-b" onclick="addToCart('Corriander',120)">Add +</button></div></div></div>
+      <div class="p-card" data-cat="vegetables"><div class="p-img" style="background:#ffffff;"><span class="p-own">Our Farm</span><img src="images/RedOnions.jpg" alt="produce photo" loading="lazy"></div><div class="p-info"><span class="badge">Fresh</span><h4>Red Onions</h4><div class="p-farmer" onclick="showPage('ourfarm')">🏡 MbogaXpress Farm</div><div class="p-foot"><span class="p-price">KSh 120/head</span><button class="add-b" onclick="addToCart('RedOnions',120)">Add +</button></div></div></div>
+      <div class="p-card" data-cat="vegetables"><div class="p-img" style="background:#ffffff;"><span class="p-own">Our Farm</span><img src="images/Cucumber.jpg" alt="produce photo" loading="lazy"></div><div class="p-info"><span class="badge">Season</span><h4>Cucumber (1kg)</h4><div class="p-farmer" onclick="showPage('ourfarm')">🏡 MbogaXpress Farm</div><div class="p-foot"><span class="p-price">KSh 80/kg</span><button class="add-b" onclick="addToCart('Cucumber',80)">Add +</button></div></div></div>
+    </div>
+  </section>
+
+  <!-- ALL PRODUCE -->
+  <section class="sec" style="padding-top:0;">
+    <div class="sec-title">All Farm Produce</div>
+    <div class="sec-sub">Our vegetables + partner farmer produce across Kenya</div>
+    <div class="products-grid" id="homeAllGrid">
+      <div class="p-card" data-cat="vegetables"><div class="p-img" style="background:linear-gradient(135deg,#ffcdd2,#ef9a9a);">🍅<span class="p-out">Sourced</span></div><div class="p-info"><span class="badge">Fresh</span><h4>Tomatoes (1kg)</h4><div class="p-farmer" onclick="showFarmerProfile('grace')">👩‍🌾 Grace Wanjiku · Meru</div><div class="p-foot"><span class="p-price">KSh 120/kg</span><button class="add-b" onclick="addToCart('Tomatoes',120)">Add +</button></div></div></div>
+      <div class="p-card" data-cat="vegetables"><div class="p-img" style="background:linear-gradient(135deg,#f5e6d3,#e6c9a0);"><span class="p-out">Sourced</span><img src="images/potatoes.webp" alt="produce photo" loading="lazy"></div><div class="p-info"><span class="badge">Irish</span><h4>Potatoes (3kg)</h4><div class="p-farmer" onclick="showFarmerProfile('david')">👨‍🌾 David Njoroge · Nyandarua</div><div class="p-foot"><span class="p-price">KSh 90/3kg</span><button class="add-b" onclick="addToCart('Potatoes',90)">Add +</button></div></div></div>
+      <div class="p-card" data-cat="grains"><div class="p-img" style="background:linear-gradient(135deg,#fff9c4,#fff176);">🌽<span class="p-out">Sourced</span></div><div class="p-info"><span class="badge">Season</span><h4>Maize (2kg)</h4><div class="p-farmer" onclick="showFarmerProfile('peter')">👨‍🌾 Peter Otieno · Kisumu</div><div class="p-foot"><span class="p-price">KSh 60/2kg</span><button class="add-b" onclick="addToCart('Maize',60)">Add +</button></div></div></div>
+      <div class="p-card" data-cat="fruits"><div class="p-img" style="background:linear-gradient(135deg,#c8e6c9,#66bb6a);"><span class="p-out">Sourced</span><img src="images/Avocado.jpeg" alt="produce photo" loading="lazy"></div><div class="p-info"><span class="badge">Hass</span><h4>Avocados (x6)</h4><div class="p-farmer" onclick="showFarmerProfile('rose')">👩‍🌾 Rose Chebet · Uasin Gishu</div><div class="p-foot"><span class="p-price">KSh 80/6pcs</span><button class="add-b" onclick="addToCart('Avocados',80)">Add +</button></div></div></div>
+    </div>
+  </section>
+
+  <!-- CATEGORIES -->
+  <section class="sec" style="padding-top:0;">
+    <div class="cats-grid">
+      <div class="cat-c vegs" onclick="showPage('shop')"><div><h2>Organic<br>Vegetables</h2><p>Chemical-free, fresh every morning.</p><button class="cat-btn">Browse Veggies →</button></div><div class="cat-emoji">🥦</div></div>
+      <div class="cat-c healthy" onclick="showPage('shop')"><div><h2>Grains &amp;<br>More</h2><p>Maize, beans, honey from partner farms.</p><button class="cat-btn" style="background:var(--orange);">Browse Grains →</button></div><div class="cat-emoji">🌾</div></div>
+    </div>
+  </section>
+
+  <!-- FARMER DASHBOARD -->
+  <section class="farmer-sec" id="farmer-dash">
+    <div class="sec-title">🌾 Farmer's Dashboard</div>
+    <div class="sec-sub">List produce, track weather & manage your harvest schedule</div>
+    <br>
+    <div class="fd-grid">
+      <div style="display:flex;flex-direction:column;gap:22px;">
+        <div class="fd-card">
+          <h3>🌤️ Weather Forecast</h3>
+          <div class="w-row">
+            <div class="w-chip"><div class="wi">🌡️</div><div class="wv">24°C</div><div class="wl">Temp</div></div>
+            <div class="w-chip"><div class="wi">💧</div><div class="wv">72%</div><div class="wl">Humidity</div></div>
+            <div class="w-chip"><div class="wi">🌧️</div><div class="wv">High</div><div class="wl">Rain Risk</div></div>
+            <div class="w-chip"><div class="wi">💨</div><div class="wv">18km/h</div><div class="wl">Wind</div></div>
+          </div>
+          <div class="alert-c"><div style="font-size:1.1rem;">⚠️</div><p><strong>Advisory:</strong> Heavy rains Thu–Fri. Delay tomato transplanting 3 days. Ideal for leafy vegetables.</p></div>
+        </div>
+        <div class="fd-card">
+          <h3>📅 Harvest Schedule</h3>
+          <table class="sched-t">
+            <thead><tr><th>Crop</th><th>Harvest</th><th>Qty</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td><span class="ct">🥬 Sukuma</span></td><td>Feb 27</td><td>120 bunches</td><td class="ready">Ready</td></tr>
+              <tr><td><span class="ct">🍅 Tomato</span></td><td>Mar 5</td><td>80 kg</td><td class="soon">7 days</td></tr>
+              <tr><td><span class="ct">🌽 Maize</span></td><td>Mar 18</td><td>200 kg</td><td class="soon">20 days</td></tr>
+              <tr><td><span class="ct">🥕 Carrot</span></td><td>Mar 22</td><td>60 kg</td><td class="soon">24 days</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="fd-card">
+        <h3>➕ List Your Produce</h3>
+        <p style="color:var(--tl);font-size:0.85rem;margin-bottom:16px;">Register produce so buyers can order from your farm.</p>
+        <div class="ir">
+          <label>Your Full Name</label><input type="text" placeholder="e.g. James Kamau">
+          <label>Farm County</label>
+          <select><option>Select County</option><option>Nairobi</option><option>Kiambu</option><option>Meru</option><option>Kisumu</option><option>Nakuru</option><option>Nyandarua</option><option>Uasin Gishu</option></select>
+          <label>Crop Name</label><input type="text" placeholder="e.g. Tomatoes, Maize, Sukuma Wiki">
+          <label>Quantity</label><input type="text" placeholder="e.g. 50 bunches, 100 kg">
+          <label>Price per Unit (KSh)</label><input type="number" placeholder="45">
+          <label>Harvest Date</label><input type="date">
+          <label>Farm Photo</label>
+          <div class="photo-upload" onclick="showToast('📷 Camera/gallery opens on mobile')">📷 Upload farm photo</div>
+          <button class="sub-btn" onclick="showToast('✅ Produce listed! Buyers can now find you.')">✅ Submit Listing</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ══════════════════════════════════
+     OUR FARM PAGE
+══════════════════════════════════ -->
+<div class="page" id="page-ourfarm">
+  <!-- Farm Hero -->
+  <div class="ourfarm-hero">
+    <div class="of-overlay"></div>
+    <div class="of-content">
+      <span class="hero-tag">🌿 EST. 2022 · NAIROBI</span>
+      <h1 style="font-family:'Syne',sans-serif;font-size:3rem;color:#fff;font-weight:900;margin:10px 0;">MbogaXpress Farm</h1>
+      <p style="color:rgba(255,255,255,0.8);font-size:1rem;max-width:440px;line-height:1.7;">Our home farm growing 100% organic vegetables in Nairobi environs. Pesticide-free, harvested daily, delivered fresh to your door.</p>
+      <div style="display:flex;gap:12px;margin-top:24px;flex-wrap:wrap;">
+        <div class="of-badge">✅ Verified Organic</div>
+        <div class="of-badge">📍 Nairobi, Kenya</div>
+        <div class="of-badge">🌿 Vegetables Only</div>
+        <div class="of-badge">⭐ 5.0 Rating</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Farm Tabs -->
+  <div class="fp-tabs">
+    <div class="fp-tab active" onclick="ofTab('photos',this)">📸 Farm Photos</div>
+    <div class="fp-tab" onclick="ofTab('produce',this)">🥬 Our Produce</div>
+    <div class="fp-tab" onclick="ofTab('tools',this)">🌾 Farmer Tools</div>
+    <div class="fp-tab" onclick="ofTab('pickup',this)">📍 Pickup Points</div>
+  </div>
+
+  <!-- PHOTOS TAB -->
+  <div id="of-photos" class="of-tab-content" style="padding:36px 40px;">
+    <h3 style="font-family:'Syne',sans-serif;color:var(--gd);font-size:1.5rem;font-weight:900;margin-bottom:6px;">Farm Gallery</h3>
+    <p style="color:var(--tl);font-size:0.88rem;margin-bottom:24px;">Real photos from our farm — what you see is what you get</p>
+    <div class="farm-photos">
+      <div class="farm-photo" style="background:linear-gradient(135deg,#2d7a4f,#4caf72);"><div class="fp-label">🌾 Fields</div></div>
+      <div class="farm-photo" style="background:linear-gradient(135deg,#1a4a2e,#2d7a4f);"><div class="fp-label">💧 Irrigation</div></div>
+      <div class="farm-photo" style="background:linear-gradient(135deg,#388e3c,#66bb6a);"><div class="fp-label">🥬 Greens</div></div>
+      <div class="farm-photo" style="background:linear-gradient(135deg,#558b2f,#8bc34a);"><div class="fp-label">🏚️ Greenhouse</div></div>
+      <div class="farm-photo" style="background:linear-gradient(135deg,#33691e,#aed581);"><div class="fp-label">🧺 Harvest</div></div>
+      <div class="farm-photo" style="background:linear-gradient(135deg,#1b5e20,#43a047);"><div class="fp-label">🚜 Tools</div></div>
+      <div class="upload-ph" onclick="showToast('📷 Upload farm photo — login required')"><div style="font-size:2rem;">📷</div><div>Add Photo</div><div style="font-size:0.73rem;opacity:0.7;">Builds buyer trust</div></div>
+    </div>
+    <div style="margin-top:28px;background:var(--gl);border-radius:16px;padding:24px 28px;">
+      <h4 style="font-family:'Syne',sans-serif;color:var(--gd);margin-bottom:12px;">📋 Farm Certifications</h4>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;">
+        <div style="display:flex;gap:10px;align-items:center;"><div style="font-size:1.5rem;">✅</div><div><div style="font-weight:700;font-size:0.88rem;">MbogaXpress Verified</div><div style="font-size:0.76rem;color:var(--tl);">Identity & land confirmed</div></div></div>
+        <div style="display:flex;gap:10px;align-items:center;"><div style="font-size:1.5rem;">🌿</div><div><div style="font-weight:700;font-size:0.88rem;">Pesticide-Free</div><div style="font-size:0.76rem;color:var(--tl);">No harmful chemicals used</div></div></div>
+        <div style="display:flex;gap:10px;align-items:center;"><div style="font-size:1.5rem;">💧</div><div><div style="font-weight:700;font-size:0.88rem;">Drip Irrigation</div><div style="font-size:0.76rem;color:var(--tl);">Water-efficient farming</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRODUCE TAB -->
+  <div id="of-produce" class="of-tab-content" style="display:none;padding:36px 40px;">
+    <h3 style="font-family:'Syne',sans-serif;color:var(--gd);font-size:1.5rem;font-weight:900;margin-bottom:6px;">Our Vegetables</h3>
+    <p style="color:var(--tl);font-size:0.88rem;margin-bottom:24px;">Everything grown on MbogaXpress Farm — available year-round</p>
+    <div class="products-grid">
+      <div class="p-card"><div class="p-img" style="background:linear-gradient(135deg,#c8e6c9,#a5d6a7);"><span class="p-own">Our Farm</span><img src="images/collard_greens.jpeg" alt="Sukuma Wiki" loading="lazy" style="width:100%;height:100%;object-fit:contain;padding:10px;"></div><div class="p-info"><span class="badge">Organic</span><h4>Sukuma Wiki</h4><div class="p-farmer">🏡 MbogaXpress Farm · Nairobi</div><div class="p-foot"><span class="p-price">KSh 45/bunch</span><button class="add-b" onclick="addToCart('Sukuma Wiki',45)">Add +</button></div></div></div>
+      <div class="p-card"><div class="p-img" style="background:linear-gradient(135deg,#dcedc8,#c5e1a5);"><span class="p-own">Our Farm</span><img src="images/broccoli.jpeg" alt="produce photo" loading="lazy"></div><div class="p-info"><span class="badge">Fresh</span><h4>Broccoli</h4><div class="p-farmer">🏡 MbogaXpress Farm · Nairobi</div><div class="p-foot"><span class="p-price">KSh 120/head</span><button class="add-b" onclick="addToCart('Broccoli',120)">Add +</button></div></div></div>
+      <div class="p-card"><div class="p-img" style="background:linear-gradient(135deg,#e8f5e9,#a5d6a7);"><span class="p-own">Our Farm</span><img src="images/spinach.jpeg" alt="produce photo" loading="lazy"></div><div class="p-info"><span class="badge">Organic</span><h4>Spinach</h4><div class="p-farmer">🏡 MbogaXpress Farm · Nairobi</div><div class="p-foot"><span class="p-price">KSh 40/bunch</span><button class="add-b" onclick="addToCart('Spinach',40)">Add +</button></div></div></div>
+      <div class="p-card"><div class="p-img" style="background:linear-gradient(135deg,#f3e5f5,#e1bee7);"><span class="p-own">Our Farm</span><img src="images/onions.jpeg" alt="produce photo" loading="lazy"></div><div class="p-info"><span class="badge">Season</span><h4>Onions (1kg)</h4><div class="p-farmer">🏡 MbogaXpress Farm · Nairobi</div><div class="p-foot"><span class="p-price">KSh 80/kg</span><button class="add-b" onclick="addToCart('Onions',80)">Add +</button></div></div></div>
+      <div class="p-card"><div class="p-img" style="background:linear-gradient(135deg,#c8e6c9,#81c784);"><span class="p-own">Our Farm</span><img src="images/collard_greens.jpeg" alt="Kale" loading="lazy" style="width:100%;height:100%;object-fit:contain;padding:10px;"></div><div class="p-info"><span class="badge">Fresh</span><h4>Kale (1kg)</h4><div class="p-farmer">🏡 MbogaXpress Farm · Nairobi</div><div class="p-foot"><span class="p-price">KSh 35/kg</span><button class="add-b" onclick="addToCart('Kale',35)">Add +</button></div></div></div>
+      <div class="p-card"><div class="p-img" style="background:linear-gradient(135deg,#f1f8e9,#dcedc8);"><span class="p-own">Our Farm</span><img src="images/french_beans.jpeg" alt="produce photo" loading="lazy"></div><div class="p-info"><span class="badge">Premium</span><h4>French Beans</h4><div class="p-farmer">🏡 MbogaXpress Farm · Nairobi</div><div class="p-foot"><span class="p-price">KSh 95/500g</span><button class="add-b" onclick="addToCart('French Beans',95)">Add +</button></div></div></div>
+    </div>
+  </div>
+
+  <!-- TOOLS TAB -->
+  <div id="of-tools" class="of-tab-content" style="display:none;padding:36px 40px;">
+    <div class="fd-grid">
+      <div style="display:flex;flex-direction:column;gap:22px;">
+        <div class="fd-card">
+          <h3>🌤️ Live Weather</h3>
+          <div class="w-row">
+            <div class="w-chip"><div class="wi">🌡️</div><div class="wv">24°C</div><div class="wl">Temp</div></div>
+            <div class="w-chip"><div class="wi">💧</div><div class="wv">72%</div><div class="wl">Humidity</div></div>
+            <div class="w-chip"><div class="wi">🌧️</div><div class="wv">High</div><div class="wl">Rain Risk</div></div>
+            <div class="w-chip"><div class="wi">💨</div><div class="wv">18km/h</div><div class="wl">Wind</div></div>
+          </div>
+          <div class="alert-c"><div>⚠️</div><p><strong>Advisory:</strong> Delay tomato transplanting by 3 days. Heavy rains Thu-Fri.</p></div>
+        </div>
+        <div class="fd-card">
+          <h3>📅 Harvest Schedule</h3>
+          <table class="sched-t">
+            <thead><tr><th>Crop</th><th>Date</th><th>Qty</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td><span class="ct">🥬 Sukuma</span></td><td>Feb 27</td><td>120 bunches</td><td class="ready">Ready</td></tr>
+              <tr><td><span class="ct">🥦 Broccoli</span></td><td>Mar 3</td><td>60 heads</td><td class="soon">5 days</td></tr>
+              <tr><td><span class="ct">🧅 Onions</span></td><td>Mar 10</td><td>90 kg</td><td class="soon">12 days</td></tr>
+              <tr><td><span class="ct">🥬 Kale</span></td><td>Mar 14</td><td>80 kg</td><td class="soon">16 days</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="fd-card">
+        <h3>➕ Add New Produce</h3>
+        <div class="ir">
+          <label>Crop Name</label><input type="text" placeholder="e.g. Broccoli, Kale">
+          <label>Quantity Available</label><input type="text" placeholder="e.g. 50 kg">
+          <label>Price per kg (KSh)</label><input type="number" placeholder="45">
+          <label>Harvest Date</label><input type="date">
+          <label>Produce Photo</label>
+          <div class="photo-upload" onclick="showToast('📷 Opens camera on mobile')">📷 Upload produce photo</div>
+          <label>Farm Photo</label>
+          <div class="photo-upload" onclick="showToast('📷 Opens camera on mobile')">🌾 Upload farm field photo</div>
+          <label>Notes (weather/planting)</label><textarea placeholder="e.g. Drip-irrigated, pesticide-free…" style="padding:9px;border:1.5px solid #c8ddd0;border-radius:8px;font-family:'Plus Jakarta Sans',sans-serif;background:var(--gl);min-height:70px;resize:vertical;"></textarea>
+          <button class="sub-btn" onclick="showToast('✅ Produce added to MbogaXpress Farm listing!')">✅ Publish Produce</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PICKUP POINTS TAB (from ourfarm) -->
+  <div id="of-pickup" class="of-tab-content" style="display:none;">
+    <div id="pickup-content-of"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     SHOP PAGE
+══════════════════════════════════ -->
+<div class="page" id="page-shop">
+  <div class="search-bar">
+    <h3>🔍 Shop</h3>
+    <div class="search-big">
+      <input type="text" id="shopSearch" placeholder="Search tomatoes, spinach, maize…" onkeydown="if(event.key==='Enter')doSearch()">
+      <button onclick="doSearch()">Search</button>
+    </div>
+    <div class="search-toggle">
+      <div class="stab active" id="stab2-produce" onclick="setSearchTab('produce')">🥬 Produce</div>
+      <div class="stab" id="stab2-farmers" onclick="setSearchTab('farmers')">👨‍🌾 Farmers</div>
+    </div>
+    <button class="filter-btn active" onclick="shopFilter(this,'all')">All</button>
+    <button class="filter-btn" onclick="shopFilter(this,'own')">🌿 Our Farm</button>
+    <button class="filter-btn" onclick="shopFilter(this,'vegetables')">Vegetables</button>
+    <button class="filter-btn" onclick="shopFilter(this,'grains')">Grains</button>
+    <button class="filter-btn" onclick="shopFilter(this,'fruits')">Fruits</button>
+  </div>
+  <div id="shopSearchResults"></div>
+  <section class="sec">
+    <div class="mine-banner" onclick="showPage('ourfarm')" style="cursor:pointer;">
+      <div><div class="mine-badge">🏡 FARMCONNECT FARM</div><h2 style="margin-top:8px;">Our Vegetables</h2><p>Pesticide-free, grown on our own farm daily</p></div>
+      <button class="btn-h" onclick="event.stopPropagation();showPage('ourfarm')">Visit Farm →</button>
+    </div>
+    <div class="products-grid" id="shopMyGrid">
+      <div class="p-card" data-cat="vegetables own"><div class="p-img" style="background:linear-gradient(135deg,#c8e6c9,#a5d6a7);"><span class="p-own">Our Farm</span><img src="images/collard_greens.jpeg" alt="Sukuma Wiki" loading="lazy" style="width:100%;height:100%;object-fit:contain;padding:10px;"></div><div class="p-info"><span class="badge">Organic</span><h4>Sukuma Wiki</h4><div class="p-farmer">🏡 MbogaXpress Farm</div><div class="p-foot"><span class="p-price">KSh 45/bunch</span><button class="add-b" onclick="addToCart('Sukuma Wiki',45)">Add +</button></div></div></div>
+      <div class="p-card" data-cat="vegetables own"><div class="p-img" style="background:linear-gradient(135deg,#dcedc8,#c5e1a5);"><span class="p-own">Our Farm</span><img src="images/broccoli.jpeg" alt="produce photo" loading="lazy"></div><div class="p-info"><span class="badge">Fresh</span><h4>Broccoli</h4><div class="p-farmer">🏡 MbogaXpress Farm</div><div class="p-foot"><span class="p-price">KSh 120/head</span><button class="add-b" onclick="addToCart('Broccoli',120)">Add +</button></div></div></div>
+      <div class="p-card" data-cat="vegetables own"><div class="p-img" style="background:linear-gradient(135deg,#e8f5e9,#a5d6a7);"><span class="p-own">Our Farm</span><img src="images/spinach.jpeg" alt="produce photo" loading="lazy"></div><div class="p-info"><span class="badge">Organic</span><h4>Spinach</h4><div class="p-farmer">🏡 MbogaXpress Farm</div><div class="p-foot"><span class="p-price">KSh 40/bunch</span><button class="add-b" onclick="addToCart('Spinach',40)">Add +</button></div></div></div>
+      <div class="p-card" data-cat="vegetables own"><div class="p-img" style="background:linear-gradient(135deg,#f3e5f5,#e1bee7);"><span class="p-own">Our Farm</span><img src="images/onions.jpeg" alt="produce photo" loading="lazy"></div><div class="p-info"><span class="badge">Season</span><h4>Onions 1kg</h4><div class="p-farmer">🏡 MbogaXpress Farm</div><div class="p-foot"><span class="p-price">KSh 80/kg</span><button class="add-b" onclick="addToCart('Onions',80)">Add +</button></div></div></div>
+      <div class="p-card" data-cat="vegetables own"><div class="p-img" style="background:linear-gradient(135deg,#c8e6c9,#81c784);"><span class="p-own">Our Farm</span><img src="images/collard_greens.jpeg" alt="Kale" loading="lazy" style="width:100%;height:100%;object-fit:contain;padding:10px;"></div><div class="p-info"><span class="badge">Fresh</span><h4>Kale (1kg)</h4><div class="p-farmer">🏡 MbogaXpress Farm</div><div class="p-foot"><span class="p-price">KSh 35/kg</span><button class="add-b" onclick="addToCart('Kale',35)">Add +</button></div></div></div>
+      <div class="p-card" data-cat="vegetables own"><div class="p-img" style="background:linear-gradient(135deg,#f1f8e9,#dcedc8);"><span class="p-own">Our Farm</span><img src="images/french_beans.jpeg" alt="produce photo" loading="lazy"></div><div class="p-info"><span class="badge">Premium</span><h4>French Beans</h4><div class="p-farmer">🏡 MbogaXpress Farm</div><div class="p-foot"><span class="p-price">KSh 95/500g</span><button class="add-b" onclick="addToCart('French Beans',95)">Add +</button></div></div></div>
+    </div>
+    <div style="border-top:2px dashed #c8ddd0;margin:36px 0 28px;"></div>
+    <div class="sec-title" style="text-align:left;font-size:1.4rem;">From Partner Farmers</div>
+    <p style="color:var(--tl);font-size:0.88rem;margin-bottom:22px;">Click a farmer's name to view their profile and farm photos</p>
+    <div class="products-grid" id="shopAllGrid">
+      <div class="p-card" data-cat="vegetables"><div class="p-img" style="background:linear-gradient(135deg,#ffcdd2,#ef9a9a);">🍅<span class="p-out">Sourced</span></div><div class="p-info"><span class="badge">Fresh</span><h4>Tomatoes 1kg</h4><div class="p-farmer" onclick="showFarmerProfile('grace')">👩‍🌾 Grace Wanjiku · Meru</div><div class="p-foot"><span class="p-price">KSh 120/kg</span><button class="add-b" onclick="addToCart('Tomatoes',120)">Add +</button></div></div></div>
+      <div class="p-card" data-cat="vegetables"><div class="p-img" style="background:linear-gradient(135deg,#f5e6d3,#e6c9a0);"><span class="p-out">Sourced</span><img src="images/potatoes.jpeg" alt="produce photo" loading="lazy"></div><div class="p-info"><span class="badge">Irish</span><h4>Potatoes 3kg</h4><div class="p-farmer" onclick="showFarmerProfile('david')">👨‍🌾 David Njoroge · Nyandarua</div><div class="p-foot"><span class="p-price">KSh 90/3kg</span><button class="add-b" onclick="addToCart('Potatoes',90)">Add +</button></div></div></div>
+      <div class="p-card" data-cat="grains"><div class="p-img" style="background:linear-gradient(135deg,#fff9c4,#fff176);">🌽<span class="p-out">Sourced</span></div><div class="p-info"><span class="badge">Season</span><h4>Maize 2kg</h4><div class="p-farmer" onclick="showFarmerProfile('peter')">👨‍🌾 Peter Otieno · Kisumu</div><div class="p-foot"><span class="p-price">KSh 60/2kg</span><button class="add-b" onclick="addToCart('Maize',60)">Add +</button></div></div></div>
+      <div class="p-card" data-cat="fruits"><div class="p-img" style="background:linear-gradient(135deg,#c8e6c9,#66bb6a);"><span class="p-out">Sourced</span><img src="images/avocado.jpeg" alt="produce photo" loading="lazy"></div><div class="p-info"><span class="badge">Hass</span><h4>Avocados x6</h4><div class="p-farmer" onclick="showFarmerProfile('rose')">👩‍🌾 Rose Chebet · Uasin Gishu</div><div class="p-foot"><span class="p-price">KSh 80/6pcs</span><button class="add-b" onclick="addToCart('Avocados',80)">Add +</button></div></div></div>
+      <div class="p-card" data-cat="grains"><div class="p-img" style="background:linear-gradient(135deg,#ffe0b2,#ffcc80);">🍯<span class="p-out">Sourced</span></div><div class="p-info"><span class="badge">Natural</span><h4>Honey 500ml</h4><div class="p-farmer" onclick="showFarmerProfile('samuel')">👨‍🌾 Samuel Koech · Baringo</div><div class="p-foot"><span class="p-price">KSh 350/jar</span><button class="add-b" onclick="addToCart('Honey',350)">Add +</button></div></div></div>
+      <div class="p-card" data-cat="vegetables"><div class="p-img" style="background:linear-gradient(135deg,#ffccbc,#ff8a65);"><span class="p-out">Sourced</span><img src="images/capsicum.jpeg" alt="produce photo" loading="lazy"></div><div class="p-info"><span class="badge">Mixed</span><h4>Capsicum 500g</h4><div class="p-farmer" onclick="showFarmerProfile('alice')">👩‍🌾 Alice Mukami · Kirinyaga</div><div class="p-foot"><span class="p-price">KSh 180/500g</span><button class="add-b" onclick="addToCart('Capsicum',180)">Add +</button></div></div></div>
+      <div class="p-card" data-cat="grains"><div class="p-img" style="background:linear-gradient(135deg,#d7ccc8,#bcaaa4);">🫘<span class="p-out">Sourced</span></div><div class="p-info"><span class="badge">Mwitemania</span><h4>Beans 1kg</h4><div class="p-farmer" onclick="showFarmerProfile('john')">👨‍🌾 John Kimani · Embu</div><div class="p-foot"><span class="p-price">KSh 150/kg</span><button class="add-b" onclick="addToCart('Beans',150)">Add +</button></div></div></div>
+      <div class="p-card" data-cat="vegetables"><div class="p-img" style="background:linear-gradient(135deg,#e8f5e9,#c8e6c9);"><span class="p-out">Sourced</span><img src="images/carrot.jpeg" alt="produce photo" loading="lazy"></div><div class="p-info"><span class="badge">Sweet</span><h4>Carrots 1kg</h4><div class="p-farmer" onclick="showFarmerProfile('james')">👨‍🌾 James Kamau · Kiambu</div><div class="p-foot"><span class="p-price">KSh 70/kg</span><button class="add-b" onclick="addToCart('Carrots',70)">Add +</button></div></div></div>
+      <div class="p-card" data-cat="vegetables"><div class="p-img" style="background:linear-gradient(135deg,#e8f5e9,#d1fae5);"><span class="p-out">Sourced</span><img src="images/cabbage.jpeg" alt="produce photo" loading="lazy"></div><div class="p-info"><span class="badge">Fresh</span><h4>Cabbage (1 head)</h4><div class="p-farmer" onclick="showFarmerProfile('david')">👨‍🌾 David Njoroge · Nyandarua</div><div class="p-foot"><span class="p-price">KSh 55/head</span><button class="add-b" onclick="addToCart('Cabbage',55)">Add +</button></div></div></div>
+      <div class="p-card" data-cat="vegetables"><div class="p-img" style="background:linear-gradient(135deg,#c8e6c9,#a5d6a7);"><span class="p-out">Sourced</span><img src="images/collard_greens.jpeg" alt="produce photo" loading="lazy"></div><div class="p-info"><span class="badge">Organic</span><h4>Collard Greens</h4><div class="p-farmer" onclick="showFarmerProfile('james')">👨‍🌾 James Kamau · Kiambu</div><div class="p-foot"><span class="p-price">KSh 40/bunch</span><button class="add-b" onclick="addToCart('Collard Greens',40)">Add +</button></div></div></div>
+      <div class="p-card" data-cat="vegetables"><div class="p-img" style="background:linear-gradient(135deg,#fce4ec,#f48fb1);"><span class="p-out">Sourced</span><img src="images/beetroot.jpeg" alt="produce photo" loading="lazy"></div><div class="p-info"><span class="badge">Root Veg</span><h4>Beetroot 500g</h4><div class="p-farmer" onclick="showFarmerProfile('alice')">👩‍🌾 Alice Mukami · Kirinyaga</div><div class="p-foot"><span class="p-price">KSh 65/500g</span><button class="add-b" onclick="addToCart('Beetroot',65)">Add +</button></div></div></div>
+      <div class="p-card" data-cat="vegetables"><div class="p-img" style="background:linear-gradient(135deg,#fff8e1,#ffe082);"><span class="p-out">Sourced</span><img src="images/ginger.jpeg" alt="produce photo" loading="lazy"></div><div class="p-info"><span class="badge">Spice</span><h4>Ginger 250g</h4><div class="p-farmer" onclick="showFarmerProfile('samuel')">👨‍🌾 Samuel Koech · Baringo</div><div class="p-foot"><span class="p-price">KSh 80/250g</span><button class="add-b" onclick="addToCart('Ginger',80)">Add +</button></div></div></div>
+      <div class="p-card" data-cat="vegetables"><div class="p-img" style="background:linear-gradient(135deg,#f1f8e9,#c5e1a5);"><span class="p-out">Sourced</span><img src="images/green_beans.jpeg" alt="produce photo" loading="lazy"></div><div class="p-info"><span class="badge">Fresh</span><h4>Green Beans 500g</h4><div class="p-farmer" onclick="showFarmerProfile('grace')">👩‍🌾 Grace Wanjiku · Meru</div><div class="p-foot"><span class="p-price">KSh 75/500g</span><button class="add-b" onclick="addToCart('Green Beans',75)">Add +</button></div></div></div>
+    </div>
+  </section>
+</div>
+
+<!-- ══════════════════════════════════
+     FARMERS PAGE
+══════════════════════════════════ -->
+<div class="page" id="page-farmers">
+  <div class="search-bar">
+    <h3>👨‍🌾 Farmers</h3>
+    <div class="search-big">
+      <input type="text" id="farmerSearch" placeholder="Search by name, county or produce…" onkeydown="if(event.key==='Enter')doFarmerSearch()">
+      <button onclick="doFarmerSearch()">Search</button>
+    </div>
+    <button class="filter-btn active" onclick="farmerFilter(this,'all')">All</button>
+    <button class="filter-btn" onclick="farmerFilter(this,'vegetables')">Vegetables</button>
+    <button class="filter-btn" onclick="farmerFilter(this,'grains')">Grains</button>
+    <button class="filter-btn" onclick="farmerFilter(this,'verified')">✅ Verified</button>
+  </div>
+  <div id="farmerSearchResults"></div>
+  <section class="sec">
+    <div class="sec-title">Our Farmer Network</div>
+    <div class="sec-sub">Click any farmer to view their profile, farm photos &amp; produce</div>
+    <div class="farmers-grid">
+      <div class="f-card" onclick="showFarmerProfile('grace')"><div class="f-cover" style="background:linear-gradient(135deg,#c8e6c9,#388e3c);">🌱<div class="f-avatar">👩</div><div class="f-verified">✅ Verified</div></div><div class="f-body"><div class="f-name">Grace Wanjiku</div><div class="f-loc">📍 Meru, Eastern Kenya</div><div class="f-crops"><span class="f-crop">🍅 Tomatoes</span><span class="f-crop">🫑 Capsicum</span></div><div class="f-stats"><div class="f-stat"><div class="fn">5 yrs</div><div class="fl2">Experience</div></div><div class="f-stat"><div class="fn">4.9⭐</div><div class="fl2">Rating</div></div><div class="f-stat"><div class="fn">8 acres</div><div class="fl2">Farm</div></div></div></div></div>
+      <div class="f-card" onclick="showFarmerProfile('david')"><div class="f-cover" style="background:linear-gradient(135deg,#e8eaf6,#5c6bc0);">🌾<div class="f-avatar">👨</div><div class="f-verified">✅ Verified</div></div><div class="f-body"><div class="f-name">David Njoroge</div><div class="f-loc">📍 Nyandarua, Rift Valley</div><div class="f-crops"><span class="f-crop">🥔 Potatoes</span><span class="f-crop">🥕 Carrots</span></div><div class="f-stats"><div class="f-stat"><div class="fn">12 yrs</div><div class="fl2">Experience</div></div><div class="f-stat"><div class="fn">4.7⭐</div><div class="fl2">Rating</div></div><div class="f-stat"><div class="fn">20 acres</div><div class="fl2">Farm</div></div></div></div></div>
+      <div class="f-card" onclick="showFarmerProfile('peter')"><div class="f-cover" style="background:linear-gradient(135deg,#fff9c4,#f9a825);">🌽<div class="f-avatar">👨</div><div class="f-verified">✅ Verified</div></div><div class="f-body"><div class="f-name">Peter Otieno</div><div class="f-loc">📍 Kisumu, Nyanza</div><div class="f-crops"><span class="f-crop">🌽 Maize</span><span class="f-crop">🫘 Beans</span></div><div class="f-stats"><div class="f-stat"><div class="fn">8 yrs</div><div class="fl2">Experience</div></div><div class="f-stat"><div class="fn">4.8⭐</div><div class="fl2">Rating</div></div><div class="f-stat"><div class="fn">35 acres</div><div class="fl2">Farm</div></div></div></div></div>
+      <div class="f-card" onclick="showFarmerProfile('rose')"><div class="f-cover" style="background:linear-gradient(135deg,#c8e6c9,#2e7d32);">🥑<div class="f-avatar">👩</div><div class="f-verified">✅ Verified</div></div><div class="f-body"><div class="f-name">Rose Chebet</div><div class="f-loc">📍 Uasin Gishu, Rift Valley</div><div class="f-crops"><span class="f-crop">🥑 Avocado</span><span class="f-crop">🍌 Bananas</span></div><div class="f-stats"><div class="f-stat"><div class="fn">9 yrs</div><div class="fl2">Experience</div></div><div class="f-stat"><div class="fn">4.9⭐</div><div class="fl2">Rating</div></div><div class="f-stat"><div class="fn">14 acres</div><div class="fl2">Farm</div></div></div></div></div>
+      <div class="f-card" onclick="showFarmerProfile('samuel')"><div class="f-cover" style="background:linear-gradient(135deg,#ffe0b2,#ef6c00);">🍯<div class="f-avatar">👨</div><div class="f-verified">✅ Verified</div></div><div class="f-body"><div class="f-name">Samuel Koech</div><div class="f-loc">📍 Baringo, Rift Valley</div><div class="f-crops"><span class="f-crop">🍯 Honey</span><span class="f-crop">🌿 Herbs</span></div><div class="f-stats"><div class="f-stat"><div class="fn">15 yrs</div><div class="fl2">Experience</div></div><div class="f-stat"><div class="fn">4.8⭐</div><div class="fl2">Rating</div></div><div class="f-stat"><div class="fn">6 acres</div><div class="fl2">Farm</div></div></div></div></div>
+      <div class="f-card" onclick="showFarmerProfile('alice')"><div class="f-cover" style="background:linear-gradient(135deg,#ffccbc,#d84315);">🫑<div class="f-avatar">👩</div><div class="f-verified">✅ Verified</div></div><div class="f-body"><div class="f-name">Alice Mukami</div><div class="f-loc">📍 Kirinyaga, Central Kenya</div><div class="f-crops"><span class="f-crop">🫑 Capsicum</span><span class="f-crop">🧅 Onions</span></div><div class="f-stats"><div class="f-stat"><div class="fn">6 yrs</div><div class="fl2">Experience</div></div><div class="f-stat"><div class="fn">4.7⭐</div><div class="fl2">Rating</div></div><div class="f-stat"><div class="fn">10 acres</div><div class="fl2">Farm</div></div></div></div></div>
+    </div>
+  </section>
+</div>
+
+<!-- ══════════════════════════════════
+     FARMER PROFILE PAGE
+══════════════════════════════════ -->
+<div class="page" id="page-farmer-profile">
+  <div class="back-bar"><button onclick="showPage('farmers')">← Back to Farmers</button></div>
+  <div class="fp-cover" id="fpCover">🌱</div>
+  <div class="fp-info">
+    <div class="fp-avatar" id="fpAvatar">👩</div>
+    <div class="fp-meta"><h2 id="fpName">Farmer Name</h2><p id="fpLoc">📍 Location</p></div>
+    <div class="fp-btns">
+      <button class="btn-h" onclick="showToast('📞 Contacting farmer…')">Contact</button>
+      <button class="btn-ol" onclick="showToast('📦 Viewing produce…')">Order</button>
+    </div>
+  </div>
+  <div class="fp-tabs">
+    <div class="fp-tab active" onclick="fpTab('photos',this)">📸 Farm Photos</div>
+    <div class="fp-tab" onclick="fpTab('produce',this)">🥬 Produce</div>
+    <div class="fp-tab" onclick="fpTab('about',this)">ℹ️ About</div>
+  </div>
+  <div style="padding:32px 40px;">
+    <div id="fpt-photos">
+      <h3 style="font-family:'Syne',sans-serif;color:var(--gd);margin-bottom:6px;font-weight:900;">Farm Photos</h3>
+      <p style="color:var(--tl);font-size:0.85rem;margin-bottom:20px;">Real photos uploaded by this farmer for buyer reassurance</p>
+      <div class="farm-photos" id="fpPhotosGrid">
+        <div class="farm-photo" style="background:linear-gradient(135deg,#c8e6c9,#4caf50);"><div class="fp-label">🌾 Fields</div></div>
+        <div class="farm-photo" style="background:linear-gradient(135deg,#a5d6a7,#2e7d32);"><div class="fp-label">💧 Water</div></div>
+        <div class="farm-photo" style="background:linear-gradient(135deg,#dcedc8,#558b2f);"><div class="fp-label">🥬 Produce</div></div>
+        <div class="farm-photo" style="background:linear-gradient(135deg,#f1f8e9,#aed581);"><div class="fp-label">🏚️ Storage</div></div>
+        <div class="upload-ph" onclick="showToast('📷 Upload — login required')"><div style="font-size:1.8rem;">📷</div><div>Add Photo</div></div>
+      </div>
+    </div>
+    <div id="fpt-produce" style="display:none;">
+      <h3 style="font-family:'Syne',sans-serif;color:var(--gd);margin-bottom:20px;font-weight:900;">Produce from this Farm</h3>
+      <div class="products-grid" id="fpProduceGrid"></div>
+    </div>
+    <div id="fpt-about" style="display:none;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+        <div class="fd-card" id="fpAboutCard"></div>
+        <div class="fd-card"><h3>📋 Certifications</h3><div style="display:flex;flex-direction:column;gap:12px;margin-top:8px;"><div style="display:flex;gap:10px;"><div style="font-size:1.3rem;">✅</div><div><div style="font-weight:700;font-size:0.88rem;">MbogaXpress Verified</div><div style="font-size:0.76rem;color:var(--tl);">Identity & land confirmed</div></div></div><div style="display:flex;gap:10px;"><div style="font-size:1.3rem;">🌿</div><div><div style="font-weight:700;font-size:0.88rem;">Pesticide-Free Declaration</div><div style="font-size:0.76rem;color:var(--tl);">Self-declared organic practices</div></div></div><div style="display:flex;gap:10px;"><div style="font-size:1.3rem;">📸</div><div><div style="font-weight:700;font-size:0.88rem;">Farm Photos Uploaded</div><div style="font-size:0.76rem;color:var(--tl);">Buyers can see actual farm</div></div></div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     TRANSPORT PAGE
+══════════════════════════════════ -->
+<div class="page" id="page-transport">
+  <section class="transport-section">
+    <div class="sec-title">🚚 Transport &amp; Delivery</div>
+    <div class="sec-sub">Book a boda-boda for small orders or a truck for large farm produce loads</div>
+    <div class="transport-tabs">
+      <div class="tr-tab active" id="ttab-boda" onclick="switchTransport('boda')">🏍️ Boda-Boda</div>
+      <div class="tr-tab" id="ttab-truck" onclick="switchTransport('truck')">🚛 Truck Drivers</div>
+    </div>
+    <!-- BODA -->
+    <div id="panel-boda">
+      <div class="transport-grid">
+        <div class="t-map">
+          <div style="font-size:3.5rem;margin-bottom:14px;">🗺️</div>
+          <h3>Live Rider Map</h3>
+          <p>Login to see real-time boda positions and track your delivery</p>
+          <button style="margin-top:20px;background:var(--ga);color:#fff;border:none;padding:11px 26px;border-radius:10px;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;" onclick="openModal('login')">Enable Live Tracking</button>
+          <div class="live-badge">🟢 Live</div>
+        </div>
+        <div class="riders-list">
+          <h3 class="riders-title">Available Boda Riders</h3>
+          <div class="r-card"><div class="r-av">🏍️</div><div class="r-info"><h4>Brian Ochieng</h4><p><span class="sdot on"></span>Available · KSh 80 base</p></div><div class="r-meta"><div class="r-rating">⭐ 4.9</div><div class="r-dist">0.8 km</div><button class="a-btn" onclick="assignRider('Brian Ochieng','boda')">Assign</button></div></div>
+          <div class="r-card"><div class="r-av">🏍️</div><div class="r-info"><h4>Kevin Mutua</h4><p><span class="sdot on"></span>Available · KSh 80 base</p></div><div class="r-meta"><div class="r-rating">⭐ 4.7</div><div class="r-dist">1.2 km</div><button class="a-btn" onclick="assignRider('Kevin Mutua','boda')">Assign</button></div></div>
+          <div class="r-card"><div class="r-av">🏍️</div><div class="r-info"><h4>Felix Njeru</h4><p><span class="sdot busy"></span>On delivery · ETA 18 min</p></div><div class="r-meta"><div class="r-rating">⭐ 4.8</div><div class="r-dist">2.4 km</div><button class="a-btn" style="background:var(--orange);" onclick="assignRider('Felix Njeru','boda')">Queue</button></div></div>
+          <div class="pricing-box"><div class="pb-title">🏍️ Boda Pricing</div><div class="pr-row"><span>Base fare (3km)</span><span class="val">KSh 80</span></div><div class="pr-row"><span>Per extra km</span><span class="val">KSh 20</span></div><div class="pr-row"><span>Orders over KSh 2,000</span><span class="val free">FREE</span></div></div>
+        </div>
+      </div>
+    </div>
+    <!-- TRUCK -->
+    <div id="panel-truck" style="display:none;">
+      <div class="truck-info-bar">📦 Trucks are ideal for orders of 500kg+, inter-county deliveries, and market runs. Book in advance for best rates. Buyer must specify destination clearly for large orders.</div>
+      <div class="transport-grid">
+        <div class="t-map">
+          <div style="font-size:3.5rem;margin-bottom:14px;">🚛</div>
+          <h3>Truck Route Planner</h3>
+          <p>Confirm pickup and destination for accurate quote</p>
+          <div style="margin-top:18px;display:flex;flex-direction:column;gap:10px;width:100%;">
+            <input type="text" placeholder="📍 Pickup (farm location)" class="truck-input">
+            <input type="text" placeholder="🏙️ Destination (town/market)" class="truck-input">
+            <input type="number" placeholder="📦 Estimated load (kg)" class="truck-input">
+            <button style="background:var(--blue);color:#fff;border:none;padding:11px;border-radius:10px;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;" onclick="showToast('🚛 Getting truck quotes for your route…')">Get Quotes</button>
+          </div>
+        </div>
+        <div class="riders-list">
+          <h3 class="riders-title">Available Truck Drivers</h3>
+          <div class="r-card"><div class="r-av truck">🚛</div><div class="r-info"><h4>Moses Waweru</h4><p><span class="sdot on"></span>5-ton lorry · Nairobi–Meru</p></div><div class="r-meta"><div class="r-rating">⭐ 4.9</div><div class="r-dist">Nairobi</div><button class="a-btn truck-btn" onclick="assignRider('Moses Waweru','truck')">Book</button></div></div>
+          <div class="r-card"><div class="r-av truck">🚚</div><div class="r-info"><h4>Stanley Kipkoech</h4><p><span class="sdot on"></span>3-ton pickup · Nakuru–Kisumu</p></div><div class="r-meta"><div class="r-rating">⭐ 4.7</div><div class="r-dist">Nakuru</div><button class="a-btn truck-btn" onclick="assignRider('Stanley Kipkoech','truck')">Book</button></div></div>
+          <div class="r-card"><div class="r-av truck">🚛</div><div class="r-info"><h4>Patrick Kamau</h4><p><span class="sdot busy"></span>10-ton · En route Nairobi</p></div><div class="r-meta"><div class="r-rating">⭐ 4.8</div><div class="r-dist">En Route</div><button class="a-btn" style="background:var(--orange);" onclick="assignRider('Patrick Kamau','truck')">Pre-Book</button></div></div>
+          <div class="r-card"><div class="r-av truck">🚚</div><div class="r-info"><h4>James Mutiso</h4><p><span class="sdot on"></span>2-ton · Machakos–Nairobi</p></div><div class="r-meta"><div class="r-rating">⭐ 4.6</div><div class="r-dist">Machakos</div><button class="a-btn truck-btn" onclick="assignRider('James Mutiso','truck')">Book</button></div></div>
+          <div class="pricing-box"><div class="pb-title">🚛 Truck Pricing</div><div class="pr-row"><span>Small pickup (1-3t, 50km)</span><span class="val">KSh 4,500</span></div><div class="pr-row"><span>Medium lorry (5t, 100km)</span><span class="val">KSh 9,000</span></div><div class="pr-row"><span>Large truck (10t, 200km)</span><span class="val">KSh 18,000</span></div><div class="pr-row"><span>Regular contract</span><span class="val free">Negotiable</span></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ══════════════════════════════════
+     PICKUP POINTS PAGE
+══════════════════════════════════ -->
+<div class="page" id="page-pickup">
+  <div class="back-bar"><button onclick="showPage('home')">← Back to Home</button></div>
+  <section class="sec">
+    <div class="sec-title">📍 MbogaXpress Pickup Points</div>
+    <div class="sec-sub">Collect your order at any of our bases. Orders under 500kg are held here — larger loads need truck arrangements.</div>
+    <div class="pickup-grid">
+      <div class="pu-card main">
+        <div class="pu-icon">🏡</div>
+        <div class="pu-badge">Main Base</div>
+        <h3>MbogaXpress HQ</h3>
+        <p class="pu-addr">📍 Westlands, Nairobi (Off Waiyaki Way)</p>
+        <div class="pu-hours">⏰ Mon–Sat: 6:00 AM – 6:00 PM</div>
+        <div class="pu-note">🚜 Also our main farm production site</div>
+        <button class="pu-btn" onclick="showToast('📍 HQ location sent to your phone')">Get Directions</button>
+      </div>
+      <div class="pu-card">
+        <div class="pu-icon">📦</div>
+        <h3>Eastlands Depot</h3>
+        <p class="pu-addr">📍 Buruburu, Nairobi</p>
+        <div class="pu-hours">⏰ Mon–Sat: 7:00 AM – 5:00 PM</div>
+        <div class="pu-note">🏍️ Boda pickup available here</div>
+        <button class="pu-btn" onclick="showToast('📍 Eastlands location sent to your phone')">Get Directions</button>
+      </div>
+      <div class="pu-card">
+        <div class="pu-icon">📦</div>
+        <h3>South B Collection</h3>
+        <p class="pu-addr">📍 South B, Nairobi</p>
+        <div class="pu-hours">⏰ Mon–Fri: 7:00 AM – 5:00 PM</div>
+        <div class="pu-note">🥬 Walk-in buying also available</div>
+        <button class="pu-btn" onclick="showToast('📍 South B location sent to your phone')">Get Directions</button>
+      </div>
+      <div class="pu-card">
+        <div class="pu-icon">📦</div>
+        <h3>Thika Road Base</h3>
+        <p class="pu-addr">📍 Kasarani, Nairobi</p>
+        <div class="pu-hours">⏰ Mon–Sat: 6:30 AM – 5:30 PM</div>
+        <div class="pu-note">🚛 Truck access available</div>
+        <button class="pu-btn" onclick="showToast('📍 Thika Road location sent to your phone')">Get Directions</button>
+      </div>
+    </div>
+    <!-- Bulk order notice -->
+    <div class="bulk-notice">
+      <div style="font-size:2.5rem;margin-bottom:12px;">🚛</div>
+      <h3>Large / Bulk Orders (500kg+)</h3>
+      <p>For orders exceeding 500kg or for inter-county deliveries, a truck must be arranged. Please specify your destination, load size and preferred date when placing a bulk order. Our team will coordinate truck dispatch from the nearest farm or depot.</p>
+      <div style="display:flex;gap:12px;margin-top:20px;flex-wrap:wrap;justify-content:center;">
+        <button class="btn-h" onclick="showPage('transport');switchTransport('truck')">🚛 Book a Truck</button>
+        <button class="btn-ho" onclick="showToast('📞 Calling bulk order team: 0800 724 236')">📞 Call Us</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ══════════════════════════════════
+     CART MODAL
+══════════════════════════════════ -->
+<div class="m-overlay" id="cartModal" onclick="if(event.target===this)closeCart()">
+  <div class="modal" style="width:480px;">
+    <button class="close-m" onclick="closeCart()">✕</button>
+    <h2>🛒 Your Cart</h2>
+    <p id="cartEmpty" style="color:var(--tl);font-size:0.9rem;padding:20px 0;">Your cart is empty. Start shopping!</p>
+    <div id="cartItems"></div>
+    <div id="cartFooter" style="display:none;">
+      <div style="border-top:2px solid var(--gl);margin-top:16px;padding-top:16px;">
+        <div style="display:flex;justify-content:space-between;font-weight:700;font-size:1.1rem;margin-bottom:16px;"><span>Total</span><span id="cartTotalDisplay">KSh 0</span></div>
+        <!-- Delivery choice in cart -->
+        <div style="background:var(--gl);border-radius:12px;padding:16px;margin-bottom:14px;">
+          <div style="font-weight:700;font-size:0.88rem;color:var(--gd);margin-bottom:10px;">📦 Delivery Method</div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <label style="display:flex;align-items:center;gap:10px;cursor:pointer;"><input type="radio" name="delivery" value="boda" checked> <span style="font-size:0.88rem;">🏍️ Boda-Boda Delivery (KSh 80+)</span></label>
+            <label style="display:flex;align-items:center;gap:10px;cursor:pointer;"><input type="radio" name="delivery" value="pickup"> <span style="font-size:0.88rem;">📍 Pickup at MbogaXpress Base (Free)</span></label>
+            <label style="display:flex;align-items:center;gap:10px;cursor:pointer;"><input type="radio" name="delivery" value="truck"> <span style="font-size:0.88rem;">🚛 Truck (Bulk 500kg+) — Contact us</span></label>
+          </div>
+        </div>
+        <button class="m-btn" onclick="checkout()">Checkout →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     AUTH MODAL
+══════════════════════════════════ -->
+<div class="m-overlay" id="authModal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <button class="close-m" onclick="closeModal()">✕</button>
+    <h2 id="mTitle">Welcome Back</h2>
+    <p id="mSub">Login to order produce or manage your farm.</p>
+    <div class="m-tabs">
+      <div class="m-tab active" id="mt-buyer" onclick="switchRole('buyer')">🛒 Buyer</div>
+      <div class="m-tab" id="mt-farmer" onclick="switchRole('farmer')">🌾 Farmer</div>
+      <div class="m-tab" id="mt-rider" onclick="switchRole('rider')">🏍️ Rider</div>
+      <div class="m-tab" id="mt-truck" onclick="switchRole('truck')">🚛 Driver</div>
+    </div>
+    <div id="loginF">
+      <div class="field"><label>Phone / Email</label><input type="text" placeholder="07xx xxx xxx"></div>
+      <div class="field"><label>Password</label><input type="password" placeholder="••••••••"></div>
+      <button class="m-btn" onclick="loginUser()">Login</button>
+      <div class="sw-link">No account? <a onclick="showReg()">Register here</a></div>
+    </div>
+    <div id="regF" style="display:none;">
+  <div class="field">
+    <label>Full Name</label>
+    <input type="text" id="regName" placeholder="Your full name">
+  </div>
+  <div class="field">
+    <label>Phone Number</label>
+    <input type="text" id="regPhone" placeholder="07xx xxx xxx">
+  </div>
+  <div class="field">
+    <label>Email</label>
+    <input type="email" id="regEmail" placeholder="email@example.com">
+  </div>
+  <div class="field">
+    <label>Your Town</label>
+    <select id="regTown" required>
+      <option value="">Select your town</option>
+      <optgroup label="Zone 1 — Nearest">
+        <option value="limuru">Limuru</option>
+        <option value="wangige">Wangige</option>
+      </optgroup>
+      <optgroup label="Zone 2 — Mid">
+        <option value="kiambu">Kiambu</option>
+        <option value="kangemi">Kangemi</option>
+        <option value="kikuyu">Kikuyu</option>
+        <option value="ruaka">Ruaka</option>
+      </optgroup>
+      <optgroup label="Zone 3 — Farthest">
+        <option value="nairobi_cbd">Nairobi CBD</option>
+        <option value="parklands">Parklands</option>
+        <option value="westlands">Westlands</option>
+        <option value="thendegwa">Thendegwa</option>
+      </optgroup>
+    </select>
+  </div>
+  <div class="field">
+    <label>Password</label>
+    <input type="password" id="regPass1" placeholder="Create password">
+  </div>
+  <div class="field">
+    <label>Confirm Password</label>
+    <input type="password" id="regPass2" placeholder="Repeat password">
+  </div>
+  <button class="m-btn" onclick="regUser()">Create Account</button>
+  <div class="sw-link">Have account? <a onclick="showLog()">Login</a></div>
+</div>
+
+<!-- Login form — update IDs too -->
+<div id="loginF">
+  <div class="field">
+    <label>Phone / Email</label>
+    <input type="text" id="loginEmail" placeholder="07xx xxx xxx or email">
+  </div>
+  <div class="field">
+    <label>Password</label>
+    <input type="password" id="loginPass" placeholder="••••••••">
+  </div>
+  <button class="m-btn" onclick="loginUser()">Login</button>
+  <div class="sw-link">No account? <a onclick="showReg()">Register here</a></div>
+</div>
+  <label>Your Town</label>
+  <select name="town" id="regTown" required>
+    <option value="">Select your town</option>
+    <optgroup label="Zone 1 — Nearest">
+      <option value="limuru">Limuru</option>
+      <option value="wangige">Wangige</option>
+    </optgroup>
+    <optgroup label="Zone 2 — Mid">
+      <option value="kiambu">Kiambu</option>
+      <option value="kangemi">Kangemi</option>
+      <option value="kikuyu">Kikuyu</option>
+      <option value="ruaka">Ruaka</option>
+    </optgroup>
+    <optgroup label="Zone 3 — Farthest">
+      <option value="nairobi_cbd">Nairobi CBD</option>
+      <option value="parklands">Parklands</option>
+      <option value="westlands">Westlands</option>
+      <option value="thendegwa">Thendegwa</option>
+    </optgroup>
+  </select>
+</div>
+      <div class="field"><label>Password</label><input type="password" placeholder="Create password"></div>
+      <button class="m-btn" onclick="regUser()">Create Account</button>
+      <div class="sw-link">Have account? <a onclick="showLog()">Login</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div><div class="fl-logo">Mboga<span>Xpress</span></div><p>Fresh from the shamba, delivered Xpress to your door.</p><div class="soc-row"><div class="soc">f</div><div class="soc">tw</div><div class="soc">wa</div><div class="soc">in</div></div></div>
+  <div><h4>Shop</h4><ul><li><a onclick="showPage('shop')">All Produce</a></li><li><a onclick="showPage('ourfarm')">Our Farm</a></li><li><a onclick="showPage('farmers')">Farmers</a></li><li><a onclick="showPage('pickup')">Pickup Points</a></li></ul></div>
+  <div><h4>Delivery</h4><ul><li><a onclick="showPage('transport');switchTransport('boda')">Boda-Boda</a></li><li><a onclick="showPage('transport');switchTransport('truck')">Truck Drivers</a></li><li><a onclick="showPage('pickup')">Pickup Bases</a></li></ul></div>
+  <div><h4>Support</h4><ul><li><a onclick="showToast('📞 0800 724 236')">Help Centre</a></li><li><a onclick="showToast('📧 info@mbogaxpress.co.ke')">Contact Us</a></li><li><a href="#">Terms of Use</a></li><li><a href="#">Privacy Policy</a></li></ul></div>
+</footer>
+<div class="ft-bottom">© 2025 MbogaXpress Kenya · Farm Fresh, City Xpress.</div>
+
+<div id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
